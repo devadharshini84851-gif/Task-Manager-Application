@@ -1,0 +1,37 @@
+Summary
+  Generated on: 04/03/2026 - 15:45:23
+  Coverage date: 04/03/2026 - 15:45:22
+  Parser: Cobertura
+  Assemblies: 1
+  Classes: 15
+  Files: 15
+  Line coverage: 100%
+  Covered lines: 138
+  Uncovered lines: 0
+  Coverable lines: 138
+  Total lines: 1906
+  Branch coverage: 92.8% (13 of 14)
+  Covered branches: 13
+  Total branches: 14
+  Method coverage: 100% (22 of 22)
+  Full method coverage: 100% (22 of 22)
+  Covered methods: 22
+  Fully covered methods: 22
+  Total methods: 22
+
+task-manager-api-backend                                          100%
+  task_manager_api_backend.Controllers.AuthController             100%
+  task_manager_api_backend.Controllers.AuthTestController         100%
+  task_manager_api_backend.Controllers.LogsController             100%
+  task_manager_api_backend.Controllers.NotificationsController    100%
+  task_manager_api_backend.Controllers.ReportsController          100%
+  task_manager_api_backend.Controllers.TasksController            100%
+  task_manager_api_backend.Controllers.UsersController            100%
+  task_manager_api_backend.Data.ApplicationDbContext              100%
+  task_manager_api_backend.DTOs.Common.PagedResult<T>             100%
+  task_manager_api_backend.Extensions.UserExtension               100%
+  task_manager_api_backend.Services.Auth.AuthService              100%
+  task_manager_api_backend.Services.Logs.LogService               100%
+  task_manager_api_backend.Services.Tasks.TaskService             100%
+  task_manager_api_backend.Services.Users.UserService             100%
+  task_manger_api_backend.Services.Reports.ReportService          100%

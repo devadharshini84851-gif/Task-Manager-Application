@@ -1,0 +1,198 @@
+<div class="manage-tasks-container">
+  <h2>Manage Tasks</h2>
+  <div class="toolbar">
+    <input type="text" [(ngModel)]="searchTerm" placeholder="Search tasks..." (input)="onSearch()" class="search-input" />
+    <select [(ngModel)]="filterPriority" (change)="loadTasks()">
+      <option value="">All Priorities</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
+    <select [(ngModel)]="filterStatus" (change)="loadTasks()">
+      <option value="">All Statuses</option>
+      <option value="ToDo">ToDo</option>
+      <option value="InProgress">InProgress</option>
+      <option value="Done">Done</option>
+      <option value="Approved">Approved</option>
+      <option value="Overdue">Overdue</option>
+      <option value="Deleted">Deleted</option>
+    </select>
+    <label class="date-label">From</label>
+    <input type="date" [(ngModel)]="filterFromDate" [max]="filterToDate" (change)="loadTasks()" class="date-input" />
+    <label class="date-label">To</label>
+    <input type="date" [(ngModel)]="filterToDate" [min]="filterFromDate" (change)="loadTasks()" class="date-input" />
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th (click)="sort('id')">ID{{ getSortIcon('id') }}</th>
+          <th (click)="sort('title')">Title{{ getSortIcon('title') }}</th>
+          <th (click)="sort('priority')">Priority{{ getSortIcon('priority') }}</th>
+          <th (click)="sort('status')">Status{{ getSortIcon('status') }}</th>
+          <th (click)="sort('deadline')">Deadline{{ getSortIcon('deadline') }}</th>
+          <th (click)="sort('creatorName')">Creator{{ getSortIcon('creatorName') }}</th>
+          <th (click)="sort('assigneeName')">Assignee{{ getSortIcon('assigneeName') }}</th>
+          <th (click)="sort('totalHours')">Total Hours{{ getSortIcon('totalHours') }}</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let task of tasks">
+          <tr (click)="toggleExpand(task)" [class.expanded]="expandedTaskId === task.id" [class.deleted-row]="task.isDeleted">
+            <td>{{ task.id }}</td>
+            <td>{{ task.title }}</td>
+            <td><span class="badge" [ngClass]="getPriorityClass(task.priority)">{{ task.priority }}</span></td>
+            <td><span class="badge" [ngClass]="getStatusClass(task.status)">{{ task.status }}</span><span class="badge badge-frozen" *ngIf="task.isFrozen">Frozen</span></td>
+            <td>{{ task.deadline | date:'mediumDate':'+0530' }}</td>
+            <td>{{ task.creatorName }}</td>
+            <td>{{ task.assigneeNames.length > 0 ? task.assigneeNames.join(', ') : task.assigneeName }}</td>
+            <td>{{ task.totalHours }} hrs</td>
+            <td class="actions">
+              <button class="btn-icon" title="View" (click)="openView(task, $event)">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z" stroke="currentColor" stroke-width="1.3"/>
+                  <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.3"/>
+                </svg>
+              </button>
+              <button class="btn-icon" title="Edit" (click)="openEdit(task, $event)" [disabled]="task.isDeleted">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M11.5 2.5a1.4 1.4 0 012 2L5.5 12.5l-3 .5.5-3 8-8z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button class="btn-icon btn-delete-icon" title="Delete" (click)="promptDelete(task, $event)" [disabled]="task.isDeleted">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M2 4h12M6 4V2.5a.5.5 0 01.5-.5h3a.5.5 0 01.5.5V4M12.5 4l-.6 8.1a1.5 1.5 0 01-1.5 1.4H5.6a1.5 1.5 0 01-1.5-1.4L3.5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="expandedTaskId === task.id" class="log-row">
+            <td colspan="9">
+              <div class="log-panel">
+                <div class="status-stepper">
+                  <div class="step" [class.active]="task.status === 'ToDo'" [class.completed]="['InProgress','Done','Approved'].includes(task.status)">
+                    <div class="step-dot"></div>
+                    <span class="step-label">ToDo</span>
+                  </div>
+                  <div class="step-line" [class.filled]="['InProgress','Done','Approved'].includes(task.status)"></div>
+                  <div class="step" [class.active]="task.status === 'InProgress'" [class.completed]="['Done','Approved'].includes(task.status)">
+                    <div class="step-dot"></div>
+                    <span class="step-label">In Progress</span>
+                  </div>
+                  <div class="step-line" [class.filled]="['Done','Approved'].includes(task.status)"></div>
+                  <div class="step" [class.active]="task.status === 'Done'" [class.completed]="task.status === 'Approved'">
+                    <div class="step-dot"></div>
+                    <span class="step-label">Done</span>
+                  </div>
+                  <div class="step-line" [class.filled]="task.status === 'Approved'"></div>
+                  <div class="step" [class.completed]="task.status === 'Approved'">
+                    <div class="step-dot"></div>
+                    <span class="step-label">Approved</span>
+                  </div>
+                  <div class="step step-overdue" *ngIf="task.status === 'Overdue'" [class.active]="true">
+                    <div class="step-dot"></div>
+                    <span class="step-label">Overdue</span>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+        <tr *ngIf="tasks.length === 0">
+          <td colspan="9" class="no-data">No tasks found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">&laquo; Prev</button>
+    <ng-container *ngFor="let p of [].constructor(totalPages); let i = index">
+      <button (click)="goToPage(i + 1)" [class.active]="currentPage === i + 1">{{ i + 1 }}</button>
+    </ng-container>
+    <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next &raquo;</button>
+    <span class="page-info">Page {{ currentPage }} of {{ totalPages }} ({{ totalCount }} records)</span>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="viewTask" (click)="closeView()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="closeView()">&times;</button>
+    <h3>Task Details</h3>
+    <div class="detail-grid">
+      <div><strong>ID:</strong> {{ viewTask.id }}</div>
+      <div><strong>Title:</strong> {{ viewTask.title }}</div>
+      <div><strong>Priority:</strong> <span class="badge" [ngClass]="getPriorityClass(viewTask.priority)">{{ viewTask.priority }}</span></div>
+      <div><strong>Status:</strong> <span class="badge" [ngClass]="getStatusClass(viewTask.status)">{{ viewTask.status }}</span><span class="badge badge-frozen" *ngIf="viewTask.isFrozen">Frozen</span></div>
+      <div><strong>Deadline:</strong> {{ viewTask.deadline | date:'medium':'+0530' }}</div>
+      <div><strong>Creator:</strong> {{ viewTask.creatorName }}</div>
+      <div><strong>Assignee:</strong> {{ viewTask.assigneeNames.length > 0 ? viewTask.assigneeNames.join(', ') : viewTask.assigneeName }}</div>
+      <div><strong>Total Hours:</strong> {{ viewTask.totalHours }} hrs</div>
+      <div class="full-width"><strong>Description:</strong><p>{{ viewTask.description }}</p></div>
+      <div *ngIf="viewTask.isDeleted"><strong>Deleted At:</strong> {{ viewTask.deletedAt | date:'medium':'+0530' }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="editTask" (click)="closeEdit()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="closeEdit()">&times;</button>
+    <h3>Edit Task</h3>
+    <form (ngSubmit)="submitEdit()">
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" [(ngModel)]="editForm.title" name="title" required />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea [(ngModel)]="editForm.description" name="description" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select [(ngModel)]="editForm.priority" name="priority">
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select [(ngModel)]="editForm.status" name="status">
+          <option value="ToDo">ToDo</option>
+          <option value="InProgress">InProgress</option>
+          <option value="Done">Done</option>
+          <option value="Approved">Approved</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Deadline</label>
+        <input type="datetime-local" [(ngModel)]="editForm.deadline" name="deadline" />
+      </div>
+      <div class="form-group">
+        <label>Comment</label>
+        <app-mention-input [(value)]="editForm.comment" placeholder="Reason for change..." inputType="textarea" [rows]="2"></app-mention-input>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-save" [disabled]="editLoading">{{ editLoading ? 'Saving...' : 'Save Changes' }}</button>
+        <button type="button" class="btn-cancel" (click)="closeEdit()">Cancel</button>
+      </div>
+      <p class="error" *ngIf="editError">{{ editError }}</p>
+      <p class="success" *ngIf="editSuccess">{{ editSuccess }}</p>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="deleteConfirmTask" (click)="cancelDelete()">
+  <div class="modal-content modal-sm" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="cancelDelete()">&times;</button>
+    <h3>Confirm Deletion</h3>
+    <p>Are you sure you want to delete <strong>{{ deleteConfirmTask.title }}</strong>?</p>
+    <p class="warning-text">This will notify both the Creator and Assignee.</p>
+    <div class="form-actions">
+      <button class="btn-delete-confirm" (click)="confirmDelete()">Delete</button>
+      <button class="btn-cancel" (click)="cancelDelete()">Cancel</button>
+    </div>
+    <p class="error" *ngIf="deleteError">{{ deleteError }}</p>
+  </div>
+</div>

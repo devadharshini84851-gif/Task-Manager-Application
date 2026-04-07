@@ -1,0 +1,32 @@
+<div class="welcome-page">
+  <div class="welcome-card">
+    <div class="welcome-icon">
+      <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+        <rect width="56" height="56" rx="14" fill="currentColor" opacity="0.12"/>
+        <path d="M14 22h10v3.5H14V22zm0 7h17.5v3.5H14V29zm0 7h14v3.5H14V36zm31.5-14L35 32.5l-5.25-5.25 2.45-2.45L35 27.6l8.05-8.05L45.5 22z" fill="currentColor"/>
+      </svg>
+    </div>
+    <h1 class="welcome-title">Welcome To Task Manager Application</h1>
+    <p class="welcome-subtitle">
+      As we are unable to send Mail or Message because of respective restrictions — we are showing this page!
+    </p>
+
+    <div class="credentials-card">
+      <div class="cred-row">
+        <span class="cred-label">User Email</span>
+        <span class="cred-value">{{ email }}</span>
+      </div>
+      <div class="cred-divider"></div>
+      <div class="cred-row">
+        <span class="cred-label">Temporary Password</span>
+        <span class="cred-value password">{{ password }}</span>
+      </div>
+    </div>
+
+    <p class="welcome-note">
+      Please save these credentials securely. The user will be asked to change their password on first login.
+    </p>
+
+    <button class="close-btn" (click)="closeTab()">Close This Tab</button>
+  </div>
+</div>

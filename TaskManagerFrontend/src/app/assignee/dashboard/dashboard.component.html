@@ -1,0 +1,177 @@
+<div class="dashboard">
+  <div class="dashboard-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="subtitle">Welcome back, {{ userName }}</p>
+    </div>
+    <div class="header-date">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <rect x="2" y="3" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M2 7h14M6 1v4M12 1v4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+      {{ today | date:'EEEE, d MMM yyyy' }}
+    </div>
+  </div>
+
+  <div class="section-title">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <rect x="2" y="2" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.2"/>
+      <path d="M6 9l2 2 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Overview
+  </div>
+  <div class="cards-grid">
+    <div class="stat-card card-total">
+      <div class="stat-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="2" y="2" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M7 11l3 3 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ taskSummary?.totalTasks ?? '-' }}</span>
+        <span class="stat-label">Total Tasks</span>
+      </div>
+    </div>
+    <div class="stat-card card-logs">
+      <div class="stat-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M11 7v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ userStats?.totalLogs ?? '-' }}</span>
+        <span class="stat-label">Total Logs</span>
+      </div>
+    </div>
+
+    <div class="stat-card card-todo">
+      <div class="stat-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M11 7v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ taskSummary?.toDoCount ?? '-' }}</span>
+        <span class="stat-label">To Do</span>
+      </div>
+    </div>
+    <div class="stat-card card-progress">
+      <div class="stat-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M11 2a9 9 0 015 2.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ taskSummary?.inProgressCount ?? '-' }}</span>
+        <span class="stat-label">In Progress</span>
+      </div>
+    </div>
+    <div class="stat-card card-done">
+      <div class="stat-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M7 11l3 3 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ taskSummary?.doneCount ?? '-' }}</span>
+        <span class="stat-label">Done</span>
+      </div>
+    </div>
+    <div class="stat-card card-approved">
+      <div class="stat-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 1l2.47 6.1H20l-5.27 4.05L16.73 17 11 13.27 5.27 17l2-5.85L2 7.1h6.53L11 1z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ taskSummary?.approvedCount ?? '-' }}</span>
+        <span class="stat-label">Approved</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="dual-chart-row">
+    <div class="chart-card">
+      <div class="section-title-inline">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M9 2a7 7 0 014 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Task Status Distribution
+      </div>
+      <div class="chart-container doughnut-container">
+        <canvas id="assigneeStatusChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="section-title-inline">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M3 3h12v12H3V3z" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M6 7h6M6 9.5h6M6 12h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        Log Transitions
+        <span class="total-badge" *ngIf="logSummary">Total: {{ logSummary.totalLogs }}</span>
+      </div>
+      <div class="chart-container stacked-bar-container">
+        <canvas id="assigneeLogChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <rect x="2" y="3" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.2"/>
+      <path d="M2 7h14M6 1v4M12 1v4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>
+    Upcoming Deadlines
+  </div>
+  <div class="deadlines-card" *ngIf="upcomingDeadlines.length > 0">
+    <div class="deadline-item" *ngFor="let task of upcomingDeadlines" [ngClass]="getDeadlineClass(task.deadline)" (click)="goToManageTasks()">
+      <div class="deadline-info">
+        <span class="deadline-title">{{ task.title }}</span>
+        <span class="deadline-creator">by {{ task.creatorName }}</span>
+      </div>
+      <div class="deadline-meta">
+        <span class="deadline-date">{{ task.deadline | date:'d MMM yyyy':'+0530' }}</span>
+        <span class="deadline-days">{{ getDaysUntil(task.deadline) }}d left</span>
+      </div>
+    </div>
+  </div>
+  <div class="empty-card" *ngIf="upcomingDeadlines.length === 0">
+    No upcoming deadlines
+  </div>
+
+  <div class="section-title clickable-title" (click)="goToManageTasks()">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <rect x="2" y="2" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.2"/>
+      <path d="M6 6h6M6 9h6M6 12h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>
+    My Tasks
+    <svg class="link-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="tasks-columns">
+    <div class="task-column">
+      <div class="column-header header-todo">To Do ({{ taskSummary?.toDoCount ?? 0 }})</div>
+      <div class="task-item" *ngFor="let task of todoTasks" (click)="goToManageTasks()">
+        <span class="task-title">{{ task.title }}</span>
+        <span class="badge badge-todo">{{ task.priority }}</span>
+      </div>
+      <div class="task-empty" *ngIf="todoTasks.length === 0">No tasks</div>
+    </div>
+    <div class="task-column">
+      <div class="column-header header-progress">In Progress ({{ taskSummary?.inProgressCount ?? 0 }})</div>
+      <div class="task-item" *ngFor="let task of inProgressTasks" (click)="goToManageTasks()">
+        <span class="task-title">{{ task.title }}</span>
+        <span class="badge badge-progress">{{ task.priority }}</span>
+      </div>
+      <div class="task-empty" *ngIf="inProgressTasks.length === 0">No tasks</div>
+    </div>
+    <div class="task-column">
+      <div class="column-header header-done">Done ({{ taskSummary?.doneCount ?? 0 }})</div>
+      <div class="task-item" *ngFor="let task of doneTasks" (click)="goToManageTasks()">
+        <span class="task-title">{{ task.title }}</span>
+        <span class="badge badge-done">{{ task.priority }}</span>
+      </div>
+      <div class="task-empty" *ngIf="doneTasks.length === 0">No tasks</div>
+    </div>
+    <div class="task-column">
+      <div class="column-header header-approved">Approved ({{ taskSummary?.approvedCount ?? 0 }})</div>
+      <div class="task-item" *ngFor="let task of approvedTasks" (click)="goToManageTasks()">
+        <span class="task-title">{{ task.title }}</span>
+        <span class="badge badge-approved">{{ task.priority }}</span>
+      </div>
+      <div class="task-empty" *ngIf="approvedTasks.length === 0">No tasks</div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,129 @@
+<div class="auth-container">
+  <div class="auth-bg"></div>
+
+  <!-- Left side: Branding -->
+  <div class="auth-left">
+    <div class="brand-content">
+      <div class="brand-logo">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <rect width="48" height="48" rx="12" fill="#0076A8" />
+          <path d="M12 18h10v3H12v-3zm0 6h15v3H12v-3zm0 6h12v3H12v-3zm27-12l-9 9-4.5-4.5 2.1-2.1L31 22.8l6.9-6.9L39.9 18z" fill="white"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">Task Manager Application</h1>
+      <p class="brand-description">
+        Streamline your workflow with powerful task management. Create, assign, and track tasks efficiently across your team with real-time collaboration and insightful reporting.
+      </p>
+      <div class="brand-features">
+        <div class="feature-item">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="9" r="8" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M6 9l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Create & Assign Tasks</span>
+        </div>
+        <div class="feature-item">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="9" r="8" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M6 9l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Real-time Notifications</span>
+        </div>
+        <div class="feature-item">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="9" r="8" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M6 9l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Reports & Analytics</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right side: Login form -->
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="8" fill="currentColor" />
+            <path d="M8 12h6v2H8v-2zm0 4h10v2H8v-2zm0 4h8v2H8v-2zm18-8l-6 6-3-3 1.4-1.4L20 15.2l4.6-4.6L26 12z" fill="white"/>
+          </svg>
+        </div>
+        <h1>Sign In</h1>
+      </div>
+      <p class="auth-subtitle">Enter your credentials to continue</p>
+
+      <div class="error-message" *ngIf="errorMessage">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 4v5M8 11v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        {{ errorMessage }}
+      </div>
+
+      <form (ngSubmit)="onLogin()" #loginForm="ngForm">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M3 4.5h12c.825 0 1.5.675 1.5 1.5v7.5c0 .825-.675 1.5-1.5 1.5H3c-.825 0-1.5-.675-1.5-1.5V6c0-.825.675-1.5 1.5-1.5z" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M16.5 6L9 10.5 1.5 6" stroke="currentColor" stroke-width="1.2"/>
+            </svg>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              [(ngModel)]="email"
+              required
+              email
+              placeholder="Enter your email"
+              autocomplete="email"
+              [class.input-error]="emailError"
+              (blur)="emailTouched = true"
+            />
+          </div>
+          <span class="field-error" *ngIf="emailError">{{ emailError }}</span>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <rect x="3" y="8.25" width="12" height="8.25" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M5.25 8.25V5.25a3.75 3.75 0 117.5 0v3" stroke="currentColor" stroke-width="1.2"/>
+              <circle cx="9" cy="12.375" r="1.125" fill="currentColor"/>
+            </svg>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              name="password"
+              [(ngModel)]="password"
+              required
+              minlength="8"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              [class.input-error]="passwordError"
+              (blur)="passwordTouched = true"
+            />
+            <button type="button" class="toggle-password" (click)="showPassword = !showPassword">
+              <svg *ngIf="!showPassword" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M1.5 9s3-6 7.5-6 7.5 6 7.5 6-3 6-7.5 6S1.5 9 1.5 9z" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="9" cy="9" r="2.25" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+              <svg *ngIf="showPassword" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M2.25 2.25l13.5 13.5M7.065 7.065A2.25 2.25 0 0010.935 10.935M1.5 9s3-6 7.5-6c1.305 0 2.49.39 3.525.99M16.5 9s-1.2 2.4-3.525 4.01" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <span class="field-error" *ngIf="passwordError">{{ passwordError }}</span>
+        </div>
+
+        <button type="submit" class="btn-login" [disabled]="loading">
+          <span *ngIf="!loading">Sign In</span>
+          <span *ngIf="loading" class="spinner"></span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

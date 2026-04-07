@@ -1,0 +1,88 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Add User</h1>
+    <p class="subtitle">Create a new user account</p>
+  </div>
+
+  <div class="form-card">
+    <div class="success-message" *ngIf="successMessage">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      {{ successMessage }}
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M8 4v5M8 11v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      {{ errorMessage }}
+    </div>
+
+    <form (ngSubmit)="onSubmit()" #userForm="ngForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input
+            type="text"
+            id="fullName"
+            name="fullName"
+            [(ngModel)]="user.fullName"
+            required
+            placeholder="Enter full name"
+          />
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            [(ngModel)]="user.email"
+            required
+            email
+            placeholder="Enter email address"
+          />
+        </div>
+        <div class="form-group">
+          <label for="password">Generated Password</label>
+          <div class="password-field">
+            <input
+              type="text"
+              id="password"
+              name="password"
+              [(ngModel)]="user.password"
+              required
+              readonly
+            />
+            <button type="button" class="btn-generate" (click)="generatePassword()">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M13.65 2.35a1.2 1.2 0 010 1.7l-8.6 8.6-2.8.7.7-2.8 8.6-8.6a1.2 1.2 0 011.7 0l.4.4z" stroke="currentColor" stroke-width="1.2"/>
+              </svg>
+              Regenerate
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="role">Role</label>
+          <select id="role" name="role" [(ngModel)]="user.role" required>
+            <option value="" disabled>Select role</option>
+            <option value="Admin">Admin</option>
+            <option value="Creator">Creator</option>
+            <option value="Assignee">Assignee</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="resetForm()">Reset</button>
+        <button type="submit" class="btn-primary" [disabled]="loading || userForm.invalid">
+          <span *ngIf="!loading">Create User</span>
+          <span *ngIf="loading" class="spinner"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

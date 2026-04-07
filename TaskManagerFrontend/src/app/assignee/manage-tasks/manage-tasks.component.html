@@ -1,0 +1,184 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Manage Tasks</h1>
+      <p class="subtitle">View and update your assigned tasks</p>
+    </div>
+    <div class="header-actions">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <input type="text" placeholder="Search tasks..." [(ngModel)]="searchTerm" (input)="onSearch()" />
+      </div>
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <div class="filter-group">
+      <label>Priority</label>
+      <select [(ngModel)]="filterPriority" (change)="loadTasks()">
+        <option value="">All</option>
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Status</label>
+      <select [(ngModel)]="filterStatus" (change)="loadTasks()">
+        <option value="">All</option>
+        <option value="ToDo">To Do</option>
+        <option value="InProgress">In Progress</option>
+        <option value="Done">Done</option>
+        <option value="Approved">Approved</option>
+        <option value="Overdue">Overdue</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>From Date</label>
+      <input type="date" [(ngModel)]="filterFromDate" [max]="filterToDate" (change)="loadTasks()" class="date-input" />
+    </div>
+    <div class="filter-group">
+      <label>To Date</label>
+      <input type="date" [(ngModel)]="filterToDate" [min]="filterFromDate" (change)="loadTasks()" class="date-input" />
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" (click)="sort('id')">ID{{ getSortIcon('id') }}</th>
+            <th class="sortable" (click)="sort('title')">Title{{ getSortIcon('title') }}</th>
+            <th class="sortable" (click)="sort('priority')">Priority{{ getSortIcon('priority') }}</th>
+            <th class="sortable" (click)="sort('status')">Status{{ getSortIcon('status') }}</th>
+            <th class="sortable" (click)="sort('deadline')">Deadline{{ getSortIcon('deadline') }}</th>
+            <th class="sortable" (click)="sort('creatorName')">Creator{{ getSortIcon('creatorName') }}</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let task of tasks">
+            <tr [class.expanded-row]="expandedTaskId === task.id" class="clickable-row" (click)="toggleExpand(task)">
+              <td>{{ task.id }}</td>
+              <td class="title-cell">{{ task.title }}</td>
+              <td><span class="badge" [ngClass]="getPriorityClass(task.priority)">{{ task.priority }}</span></td>
+              <td><span class="badge" [ngClass]="getStatusClass(task.status)">{{ task.status }}</span><span class="badge badge-frozen" *ngIf="task.isFrozen">Frozen</span></td>
+              <td>{{ task.deadline | date:'d MMM yyyy':'+0530' }}</td>
+              <td>{{ task.creatorName }}</td>
+              <td class="actions-cell">
+                <button class="btn-icon" title="View" (click)="openView(task, $event)">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z" stroke="currentColor" stroke-width="1.3"/>
+                    <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.3"/>
+                  </svg>
+                </button>
+                <button class="btn-icon" title="Update Status" (click)="openEdit(task, $event)" [disabled]="task.isFrozen" [class.btn-disabled]="task.isFrozen">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M11.5 2.5a1.4 1.4 0 012 2L5.5 12.5l-3 .5.5-3 8-8z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="expandedTaskId === task.id" class="detail-row">
+              <td colspan="7">
+                <div class="detail-panel">
+                  <div class="status-stepper">
+                    <div class="step" [class.active]="task.status === 'ToDo'" [class.completed]="['InProgress','Done','Approved'].includes(task.status)">
+                      <div class="step-dot"></div>
+                      <span class="step-label">ToDo</span>
+                    </div>
+                    <div class="step-line" [class.filled]="['InProgress','Done','Approved'].includes(task.status)"></div>
+                    <div class="step" [class.active]="task.status === 'InProgress'" [class.completed]="['Done','Approved'].includes(task.status)">
+                      <div class="step-dot"></div>
+                      <span class="step-label">In Progress</span>
+                    </div>
+                    <div class="step-line" [class.filled]="['Done','Approved'].includes(task.status)"></div>
+                    <div class="step" [class.active]="task.status === 'Done'" [class.completed]="task.status === 'Approved'">
+                      <div class="step-dot"></div>
+                      <span class="step-label">Done</span>
+                    </div>
+                    <div class="step-line" [class.filled]="task.status === 'Approved'"></div>
+                    <div class="step" [class.completed]="task.status === 'Approved'">
+                      <div class="step-dot"></div>
+                      <span class="step-label">Approved</span>
+                    </div>
+                    <div class="step step-overdue" *ngIf="task.status === 'Overdue'" [class.active]="true">
+                      <div class="step-dot"></div>
+                      <span class="step-label">Overdue</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+          <tr *ngIf="tasks.length === 0">
+            <td colspan="7" class="empty-state">No tasks found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">&laquo; Prev</button>
+      <ng-container *ngFor="let p of [].constructor(totalPages); let i = index">
+        <button (click)="goToPage(i + 1)" [class.active]="currentPage === i + 1">{{ i + 1 }}</button>
+      </ng-container>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next &raquo;</button>
+      <span class="page-info">Page {{ currentPage }} of {{ totalPages }} ({{ totalCount }} records)</span>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="viewTask" (click)="closeView()">
+    <div class="modal-card view-modal" (click)="$event.stopPropagation()">
+      <h3>Task Details</h3>
+      <div class="view-grid">
+        <div class="view-item"><span class="view-label">ID</span><span class="view-value">#{{ viewTask.id }}</span></div>
+        <div class="view-item"><span class="view-label">Title</span><span class="view-value">{{ viewTask.title }}</span></div>
+        <div class="view-item full-width"><span class="view-label">Description</span><span class="view-value">{{ viewTask.description }}</span></div>
+        <div class="view-item"><span class="view-label">Category</span><span class="view-value">{{ viewTask.categoryTag }}</span></div>
+        <div class="view-item"><span class="view-label">Priority</span><span class="badge" [ngClass]="getPriorityClass(viewTask.priority)">{{ viewTask.priority }}</span></div>
+        <div class="view-item"><span class="view-label">Status</span><span class="badge" [ngClass]="getStatusClass(viewTask.status)">{{ viewTask.status }}</span><span class="badge badge-frozen" *ngIf="viewTask.isFrozen">Frozen</span></div>
+        <div class="view-item"><span class="view-label">Deadline</span><span class="view-value">{{ viewTask.deadline | date:'d MMM yyyy, HH:mm':'+0530' }}</span></div>
+        <div class="view-item"><span class="view-label">Creator</span><span class="view-value">{{ viewTask.creatorName }}</span></div>
+        <div class="view-item"><span class="view-label">Created</span><span class="view-value">{{ viewTask.createdAt | date:'d MMM yyyy':'+0530' }}</span></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" (click)="closeView()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="editTask" (click)="closeEdit()">
+    <div class="modal-card edit-modal" (click)="$event.stopPropagation()">
+      <h3>Update Status</h3>
+      <p class="edit-task-title">{{ editTask.title }}</p>
+      <div class="msg error-msg" *ngIf="editTask.isFrozen">This task is frozen by the creator. You cannot make changes.</div>
+      <div class="msg success-msg" *ngIf="editSuccess">{{ editSuccess }}</div>
+      <div class="msg error-msg" *ngIf="editError">{{ editError }}</div>
+      <div class="edit-form">
+        <div class="form-group">
+          <label>Status</label>
+          <select [(ngModel)]="editStatus">
+            <option value="ToDo">To Do</option>
+            <option value="InProgress">In Progress</option>
+            <option value="Done">Done</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Comment</label>
+          <app-mention-input [(value)]="editComment" placeholder="Add a comment..." inputType="input"></app-mention-input>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" (click)="closeEdit()">Cancel</button>
+        <button class="btn-primary" (click)="submitEdit()" [disabled]="editLoading">
+          <span *ngIf="!editLoading">Update</span>
+          <span *ngIf="editLoading" class="spinner"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

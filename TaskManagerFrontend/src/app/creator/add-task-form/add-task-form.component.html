@@ -1,0 +1,107 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="back-link" (click)="goBack()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back
+    </div>
+    <h1>Create Task</h1>
+    <p class="subtitle">Fill in the details to create a new task</p>
+  </div>
+
+  <div class="form-card">
+    <div class="success-message" *ngIf="successMessage">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      {{ successMessage }}
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M8 4v5M8 11v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      {{ errorMessage }}
+    </div>
+
+    <form (ngSubmit)="onSubmit()" #taskForm="ngForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="title">Title</label>
+          <input type="text" id="title" name="title" [(ngModel)]="task.title" required placeholder="Task title" />
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" [(ngModel)]="task.description" required placeholder="Task description" rows="3"></textarea>
+        </div>
+        <div class="form-group-row">
+          <div class="form-group">
+            <label for="categoryTag">Category Tag</label>
+            <input type="text" id="categoryTag" name="categoryTag" [(ngModel)]="task.categoryTag" required placeholder="e.g. Frontend, Backend" />
+          </div>
+          <div class="form-group">
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority" [(ngModel)]="task.priority" required>
+              <option value="" disabled>Select priority</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group-row">
+          <div class="form-group">
+            <label for="deadline">Deadline</label>
+            <input type="datetime-local" id="deadline" name="deadline" [(ngModel)]="task.deadline" required />
+          </div>
+          <div class="form-group">
+            <label>Assignee(s)</label>
+            <div class="assignee-picker">
+              <div class="selected-chips" *ngIf="selectedAssigneeIds.length > 0">
+                <span class="chip" *ngFor="let id of selectedAssigneeIds">
+                  {{ getAssigneeName(id) }}
+                  <button type="button" class="chip-remove" (click)="toggleAssignee(id)">&times;</button>
+                </span>
+              </div>
+              <div class="search-wrapper">
+                <svg class="search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <input type="text" class="assignee-search" [(ngModel)]="assigneeSearch" [ngModelOptions]="{standalone: true}" placeholder="   Search assignees..." autocomplete="off" />
+              </div>
+              <div class="assignee-list">
+                <div class="assignee-option" *ngFor="let a of filteredAssignees" (click)="toggleAssignee(a.id)" [class.selected]="isAssigneeSelected(a.id)">
+                  <span class="avatar-circle">{{ a.fullName.charAt(0) }}</span>
+                  <span class="assignee-name">{{ a.fullName }}</span>
+                  <svg *ngIf="isAssigneeSelected(a.id)" class="check-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M3.5 8.5l3 3 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="no-results" *ngIf="filteredAssignees.length === 0">No assignees found</div>
+              </div>
+            </div>
+            <small class="selected-count" *ngIf="selectedAssigneeIds.length > 0">
+              {{ selectedAssigneeIds.length }} assignee(s) selected
+            </small>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="comment">Comment (optional)</label>
+          <input type="text" id="comment" name="comment" [(ngModel)]="task.comment" placeholder="Initial comment" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="resetForm()">Reset</button>
+        <button type="submit" class="btn-primary" [disabled]="loading || taskForm.invalid || selectedAssigneeIds.length === 0">
+          <span *ngIf="!loading">Create Task</span>
+          <span *ngIf="loading" class="spinner"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

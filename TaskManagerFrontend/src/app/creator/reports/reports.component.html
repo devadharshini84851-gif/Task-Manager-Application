@@ -1,0 +1,163 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="header-row">
+      <div>
+        <h1>Reports</h1>
+        <p class="subtitle">Your task and activity overview</p>
+      </div>
+      <button class="download-btn" (click)="openColumnModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Generate Report
+      </button>
+    </div>
+    <p class="download-error" *ngIf="downloadError">{{ downloadError }}</p>
+    <div class="progress-bar-container" *ngIf="downloading">
+      <span class="progress-label">Downloading Report...</span>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" [style.width.%]="downloadProgress"></div>
+      </div>
+      <span class="progress-text">{{ downloadProgress | number:'1.0-0' }}%</span>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card card-total">
+      <div class="stat-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 12l3 3 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ userStats?.totalTasks ?? '-' }}</span>
+        <span class="stat-label">Total Tasks</span>
+      </div>
+    </div>
+    <div class="stat-card card-logs">
+      <div class="stat-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ userStats?.totalLogs ?? '-' }}</span>
+        <span class="stat-label">Total Logs</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-title">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <rect x="2" y="10" width="3" height="6" rx="0.5" stroke="currentColor" stroke-width="1.2"/>
+      <rect x="7.5" y="6" width="3" height="10" rx="0.5" stroke="currentColor" stroke-width="1.2"/>
+      <rect x="13" y="2" width="3" height="14" rx="0.5" stroke="currentColor" stroke-width="1.2"/>
+    </svg>
+    Task Breakdown
+  </div>
+  <div class="breakdown-grid">
+    <div class="breakdown-card">
+      <span class="breakdown-value todo">{{ taskSummary?.toDoCount ?? 0 }}</span>
+      <span class="breakdown-label">To Do</span>
+    </div>
+    <div class="breakdown-card">
+      <span class="breakdown-value progress">{{ taskSummary?.inProgressCount ?? 0 }}</span>
+      <span class="breakdown-label">In Progress</span>
+    </div>
+    <div class="breakdown-card">
+      <span class="breakdown-value done">{{ taskSummary?.doneCount ?? 0 }}</span>
+      <span class="breakdown-label">Done</span>
+    </div>
+    <div class="breakdown-card">
+      <span class="breakdown-value approved">{{ taskSummary?.approvedCount ?? 0 }}</span>
+      <span class="breakdown-label">Approved</span>
+    </div>
+    <div class="breakdown-card">
+      <span class="breakdown-value overdue">{{ taskSummary?.overdueCount ?? 0 }}</span>
+      <span class="breakdown-label">Overdue</span>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <path d="M3 3h12v12H3V3z" stroke="currentColor" stroke-width="1.2"/>
+      <path d="M6 7h6M6 9.5h6M6 12h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>
+    Log Transitions
+  </div>
+  <div class="transitions-grid" *ngIf="logSummary">
+    <div class="transition-card">
+      <div class="transition-arrow">Created → ToDo</div>
+      <span class="transition-value">{{ logSummary.createdToToDoCount }}</span>
+    </div>
+    <div class="transition-card">
+      <div class="transition-arrow">ToDo → InProgress</div>
+      <span class="transition-value">{{ logSummary.toDoToInProgressCount }}</span>
+    </div>
+    <div class="transition-card">
+      <div class="transition-arrow">InProgress → Done</div>
+      <span class="transition-value">{{ logSummary.inProgressToDoneCount }}</span>
+    </div>
+    <div class="transition-card">
+      <div class="transition-arrow">Done → Approved</div>
+      <span class="transition-value">{{ logSummary.doneToApprovedCount }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showColumnModal" (click)="closeColumnModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Select Report Columns</h3>
+      <button class="modal-close" (click)="closeColumnModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="column-group">
+        <div class="group-header">
+          <label class="checkbox-label select-all">
+            <input type="checkbox" [checked]="allTaskChecked" (change)="toggleAllTask($event)">
+            <span class="checkmark"></span>
+            Tasks Sheet
+          </label>
+        </div>
+        <div class="checkbox-grid">
+          <label class="checkbox-label" *ngFor="let col of taskColumns">
+            <input type="checkbox" [(ngModel)]="col.checked">
+            <span class="checkmark"></span>
+            {{ col.name }}
+          </label>
+        </div>
+      </div>
+
+      <div class="column-group">
+        <div class="group-header">
+          <label class="checkbox-label select-all">
+            <input type="checkbox" [checked]="allLogChecked" (change)="toggleAllLog($event)">
+            <span class="checkmark"></span>
+            Logs Sheet
+          </label>
+        </div>
+        <div class="checkbox-grid">
+          <label class="checkbox-label" *ngFor="let col of logColumns">
+            <input type="checkbox" [(ngModel)]="col.checked">
+            <span class="checkmark"></span>
+            {{ col.name }}
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeColumnModal()">Cancel</button>
+      <button class="download-btn" (click)="downloadReport()" [disabled]="downloading || !hasAnySelected">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        {{ downloading ? 'Downloading...' : 'Download Excel' }}
+      </button>
+    </div>
+    <p class="download-error" *ngIf="downloadError">{{ downloadError }}</p>
+  </div>
+</div>

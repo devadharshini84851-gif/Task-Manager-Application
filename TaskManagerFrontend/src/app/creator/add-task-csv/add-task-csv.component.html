@@ -1,0 +1,90 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="back-link" (click)="goBack()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back
+    </div>
+    <h1>Bulk Import (CSV)</h1>
+    <p class="subtitle">Upload a CSV file to create multiple tasks</p>
+  </div>
+
+  <div class="form-card">
+    <div class="success-message" *ngIf="submitted && successCount > 0">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      {{ successCount }} task(s) created successfully!
+    </div>
+    <div class="error-message" *ngIf="submitted && failCount > 0">
+      {{ failCount }} task(s) failed to create.
+    </div>
+
+    <div class="hint-box">
+      <div class="hint-title">Required CSV Columns:</div>
+      <code>title, description, categoryTag, priority, deadline, assigneeId</code>
+      <div class="hint-note">Optional: comment &nbsp;|&nbsp; Deadline format: <strong>YYYY-MM-DD</strong> &nbsp;|&nbsp; Multiple assignees: separate IDs with <strong>;</strong> (e.g. 2;5;7)</div>
+    </div>
+
+    <div class="assignee-ref" *ngIf="assignees.length > 0">
+      <div class="hint-title">Available Assignees:</div>
+      <div class="assignee-list">
+        <span class="assignee-chip" *ngFor="let a of assignees">{{ a.fullName }} (ID: {{ a.id }})</span>
+      </div>
+    </div>
+
+    <div class="upload-area">
+      <input type="file" accept=".csv" (change)="onFileSelected($event)" #fileInput hidden />
+      <button class="btn-upload" (click)="fileInput.click()">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 14V3M10 3L6 7M10 3l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3 14v2a1 1 0 001 1h12a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        {{ fileName || 'Choose CSV File' }}
+      </button>
+    </div>
+
+    <div class="validation-errors" *ngIf="errors.length > 0">
+      <div class="error-title">Validation Errors:</div>
+      <div class="error-item" *ngFor="let err of errors">{{ err }}</div>
+    </div>
+
+    <div class="preview-section" *ngIf="parsedTasks.length > 0">
+      <div class="preview-title">Preview ({{ parsedTasks.length }} tasks)</div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Priority</th>
+              <th>Deadline</th>
+              <th>Assignee ID</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let t of parsedTasks; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>{{ t.title }}</td>
+              <td>{{ t.categoryTag }}</td>
+              <td><span class="badge" [ngClass]="'badge-' + t.priority.toLowerCase()">{{ t.priority }}</span></td>
+              <td>{{ t.deadline | date:'d MMM yyyy':'+0530' }}</td>
+              <td>{{ t.assigneeId }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="form-actions" *ngIf="parsedTasks.length > 0 || submitted">
+      <button class="btn-secondary" (click)="reset()">Reset</button>
+      <button class="btn-primary" (click)="submitTasks()" [disabled]="loading || parsedTasks.length === 0" *ngIf="!submitted">
+        <span *ngIf="!loading">Create {{ parsedTasks.length }} Tasks</span>
+        <span *ngIf="loading" class="spinner"></span>
+      </button>
+    </div>
+  </div>
+</div>

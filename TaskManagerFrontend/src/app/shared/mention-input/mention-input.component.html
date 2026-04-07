@@ -1,0 +1,27 @@
+<div class="mention-wrapper">
+  <input
+    *ngIf="inputType === 'input'"
+    #inputEl
+    type="text"
+    [value]="value || ''"
+    (input)="onInput($event)"
+    [placeholder]="placeholder"
+    class="mention-field"
+    autocomplete="off"
+  />
+  <textarea
+    *ngIf="inputType === 'textarea'"
+    #inputEl
+    [value]="value || ''"
+    (input)="onInput($event)"
+    [placeholder]="placeholder"
+    [rows]="rows"
+    class="mention-field"
+    autocomplete="off"
+  ></textarea>
+  <ul class="mention-dropdown" *ngIf="showDropdown">
+    <li *ngFor="let user of filteredUsers" (mousedown)="selectUser(user)">
+      {{ user.fullName }}
+    </li>
+  </ul>
+</div>

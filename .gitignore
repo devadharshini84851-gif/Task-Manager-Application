@@ -1,0 +1,19 @@
+# .NET
+TaskManagerApiBackend/bin/
+TaskManagerApiBackend/obj/
+TaskManagerApiBackend/.vs/
+*.user
+
+# Angular
+TaskManagerFrontend/node_modules/
+TaskManagerFrontend/dist/
+TaskManagerFrontend/.angular/
+
+# IDE
+.vscode/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store

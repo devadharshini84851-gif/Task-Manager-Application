@@ -1,0 +1,157 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Manage Users</h1>
+      <p class="subtitle">View and manage all user accounts</p>
+    </div>
+    <div class="header-actions">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <input type="text" placeholder="Search users..." [(ngModel)]="searchTerm" (input)="onSearch()" />
+      </div>
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <div class="filter-group">
+      <label>Role</label>
+      <select [(ngModel)]="filterRole" (change)="loadUsers()">
+        <option value="">All Roles</option>
+        <option value="Admin">Admin</option>
+        <option value="Creator">Creator</option>
+        <option value="Assignee">Assignee</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Status</label>
+      <select [(ngModel)]="filterActive" (change)="loadUsers()">
+        <option value="">All</option>
+        <option value="true">Active</option>
+        <option value="false">Inactive</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>First Login</label>
+      <select [(ngModel)]="filterFirstLogin" (change)="loadUsers()">
+        <option value="">All</option>
+        <option value="true">Yes</option>
+        <option value="false">No</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" (click)="sort('id')">ID{{ getSortIcon('id') }}</th>
+            <th class="sortable" (click)="sort('fullName')">Full Name{{ getSortIcon('fullName') }}</th>
+            <th class="sortable" (click)="sort('email')">Email{{ getSortIcon('email') }}</th>
+            <th class="sortable" (click)="sort('role')">Role{{ getSortIcon('role') }}</th>
+            <th class="sortable" (click)="sort('isActive')">Status{{ getSortIcon('isActive') }}</th>
+            <th class="sortable" (click)="sort('firstTimeLogin')">First Login{{ getSortIcon('firstTimeLogin') }}</th>
+            <th>Active</th>
+            <th>Delete</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let user of users">
+            <tr [class.expanded-row]="expandedUserId === user.id" class="clickable-row" (click)="toggleExpand(user)">
+              <td>{{ user.id }}</td>
+              <td>
+                <div class="user-name">
+                  <div class="avatar" [style.background]="getAvatarColor(user.role)">
+                    {{ user.fullName.charAt(0).toUpperCase() }}
+                  </div>
+                  {{ user.fullName }}
+                </div>
+              </td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span class="badge" [ngClass]="'badge-' + user.role.toLowerCase()">{{ user.role }}</span>
+              </td>
+              <td>
+                <span class="status-dot" [class.active]="user.isActive"></span>
+                {{ user.isActive ? 'Active' : 'Inactive' }}
+              </td>
+              <td>
+                <span class="badge" [ngClass]="user.firstTimeLogin ? 'badge-warning' : 'badge-success'">
+                  {{ user.firstTimeLogin ? 'Yes' : 'No' }}
+                </span>
+              </td>
+              <td>
+                <button class="btn-icon" (click)="toggleActive(user, $event)" [title]="user.isActive ? 'Deactivate' : 'Activate'">
+                  <svg *ngIf="user.isActive" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <circle cx="9" cy="9" r="7" stroke="#009A44" stroke-width="1.5"/>
+                    <path d="M6 9l2 2 4-4" stroke="#009A44" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <svg *ngIf="!user.isActive" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <circle cx="9" cy="9" r="7" stroke="#94a3b8" stroke-width="1.5"/>
+                    <path d="M6.5 6.5l5 5M11.5 6.5l-5 5" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </td>
+              <td>
+                <button class="btn-icon btn-delete" (click)="promptDelete(user, $event)" title="Delete user">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <path d="M3 5h12M7 5V3.5a1 1 0 011-1h2a1 1 0 011 1V5M14 5l-.7 9.1a1.5 1.5 0 01-1.5 1.4H6.2a1.5 1.5 0 01-1.5-1.4L4 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M7.5 8v4.5M10.5 8v4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="expandedUserId === user.id" class="detail-row">
+              <td colspan="8">
+                <div class="detail-panel">
+                  <div class="detail-label">{{ expandedData.label }}</div>
+                  <div class="detail-items">
+                    <div class="detail-item" *ngFor="let item of expandedData.items">
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                        <circle cx="7" cy="7" r="2.5" fill="currentColor"/>
+                      </svg>
+                      {{ item }}
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+          <tr *ngIf="users.length === 0">
+            <td colspan="8" class="empty-state">No users found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">&laquo; Prev</button>
+      <ng-container *ngFor="let p of [].constructor(totalPages); let i = index">
+        <button (click)="goToPage(i + 1)" [class.active]="currentPage === i + 1">{{ i + 1 }}</button>
+      </ng-container>
+      <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next &raquo;</button>
+      <span class="page-info">Page {{ currentPage }} of {{ totalPages }} ({{ totalCount }} records)</span>
+    </div>
+  </div>
+
+  <div class="modal-overlay" *ngIf="deleteConfirmUser" (click)="cancelDelete()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-icon">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="14" stroke="#DA291C" stroke-width="2"/>
+          <path d="M16 10v8M16 22v1" stroke="#DA291C" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3>Delete User</h3>
+      <p>Are you sure you want to delete <strong>{{ deleteConfirmUser.fullName }}</strong>?</p>
+      <p class="modal-sub">This action cannot be undone.</p>
+      <div class="modal-error" *ngIf="deleteError">{{ deleteError }}</div>
+      <div class="modal-actions">
+        <button class="btn-cancel" (click)="cancelDelete()">Cancel</button>
+        <button class="btn-danger" (click)="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
